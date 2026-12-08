@@ -1,4 +1,4 @@
-import { MODEL_CONFIG } from './yoloModel';
+import { MODEL_CONFIG, runYOLOInference } from './yoloModel';
 
 // Disease database - matches dataset.yaml classes
 // Classes: Die Back, Healthy, Powder Mildew
@@ -87,72 +87,42 @@ export const avatarOptions = [
   { id: 12, emoji: '🌈', label: 'Rainbow' }
 ];
 
-// Simulate AI analysis with the configured YOLO model
-// Uses trained model classes: Die Back, Healthy, Powder Mildew
+// Run real image inference with the ONNX export of src/best.pt.
 export const analyzeImage = async (imageData) => {
-  return new Promise((resolve) => {
-    // Simulate processing time
-    setTimeout(() => {
-      console.log(`🎯 Using ${MODEL_CONFIG.modelName} for Analysis`);
-      console.log(`📊 Model: Mango Leaf Disease Detection (${MODEL_CONFIG.modelName})`);
-      console.log('🏷️ Classes: Die Back, Healthy, Powder Mildew');
-      console.log('🔍 Processing image...');
-      
-      // Generate 1-3 random detections
-      const diseases = ['dieBack', 'healthy', 'powderMildew'];
-      const numDetections = Math.floor(Math.random() * 3) + 1; // 1 to 3 detections
-      const detections = [];
-      const usedDiseases = new Set();
-      
-      for (let i = 0; i < numDetections; i++) {
-        let randomDisease;
-        let attempts = 0;
-        do {
-          randomDisease = diseases[Math.floor(Math.random() * diseases.length)];
-          attempts++;
-        } while (usedDiseases.has(randomDisease) && attempts < 10);
-        
-        if (usedDiseases.has(randomDisease)) break;
-        usedDiseases.add(randomDisease);
-        
-        const diseaseData = { ...diseaseDatabase[randomDisease] };
-        
-        // Add slight variation to confidence
-        diseaseData.confidence = Math.max(75, Math.min(99, diseaseData.confidence + Math.random() * 15));
-        diseaseData.confidence = Math.round(diseaseData.confidence);
-        
-        detections.push(diseaseData);
-      }
-      
-      // Sort by confidence (highest first)
-      detections.sort((a, b) => b.confidence - a.confidence);
-      
-      // Primary detection (highest confidence)
-      const primaryDetection = detections[0];
-      
-      const result = {
-        ...primaryDetection,
-        image: imageData,
-        analyzedAt: new Date(),
-        allDetections: detections, // All detected diseases
-        model: {
-          name: MODEL_CONFIG.modelName,
-          path: MODEL_CONFIG.path,
-          dataset: MODEL_CONFIG.dataset,
-          classes: MODEL_CONFIG.classes,
-          version: MODEL_CONFIG.version
-        }
-      };
-      
-      console.log('✅ Analysis complete:', {
-        totalDetections: detections.length,
-        primary: primaryDetection.disease,
-        confidence: primaryDetection.confidence + '%',
-        all: detections.map(d => d.disease).join(', '),
-        model: result.model.name
-      });
-      
-      resolve(result);
-    }, 2500);
+  console.log(`🎯 Running ${MODEL_CONFIG.modelName} on ${MODEL_CONFIG.path}`);
+  const inference = await runYOLOInference(imageData);
+  const detections = inference.detections.map(detection => ({
+    ...diseaseDatabase[detection.classId],
+    confidence: detection.confidence,
+    bbox: detection.bbox
+  }));
+
+  if (detections.length === 0) {
+    throw new Error('No disease detections met the model confidence threshold.');
+  }
+
+  detections.sort((a, b) => b.confidence - a.confidence);
+  const primaryDetection = detections[0];
+
+  const result = {
+    ...primaryDetection,
+    image: imageData,
+    analyzedAt: new Date(),
+    allDetections: detections,
+    model: {
+      name: MODEL_CONFIG.modelName,
+      path: MODEL_CONFIG.path,
+      dataset: MODEL_CONFIG.dataset,
+      classes: MODEL_CONFIG.classes,
+      version: MODEL_CONFIG.version
+    }
+  };
+
+  console.log('✅ Real model analysis complete:', {
+    totalDetections: detections.length,
+    primary: primaryDetection.disease,
+    confidence: `${primaryDetection.confidence}%`,
+    model: result.model.name
   });
+  return result;
 };
