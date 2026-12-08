@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { getScanHistory as fetchScanHistory, saveScan as saveScanToDb, getScanById as fetchScanById, deleteScan as deleteScanFromDb, subscribeToScans, unsubscribe } from '../utils/supabase';
 import { analyzeImage } from '../utils/mockAPI';
+import { MODEL_CONFIG } from '../utils/yoloModel';
 
 const ScanContext = createContext(null);
 
@@ -23,7 +24,7 @@ export const ScanProvider = ({ children }) => {
   const [modelError, setModelError] = useState(null);
 
   useEffect(() => {
-    // Initialize YOLOv8 model
+    // Initialize the configured YOLO model
     initializeModel();
   }, []);
 
@@ -51,16 +52,16 @@ export const ScanProvider = ({ children }) => {
       setModelLoading(true);
       setModelError(null);
       
-      console.log('🤖 Initializing YOLOv8 model...');
+      console.log(`🤖 Initializing ${MODEL_CONFIG.modelName} model...`);
       
-      const modelPath = '/yolov8s.pt';
+      const modelPath = MODEL_CONFIG.path;
       console.log('📦 Model path:', modelPath);
       
       setModel({ 
         loaded: true, 
         path: modelPath,
-        modelName: 'YOLOv8s (Mango Disease Detection)',
-        classes: ['Die Back', 'Healthy', 'Powder Mildew']
+        modelName: MODEL_CONFIG.modelName,
+        classes: MODEL_CONFIG.classes
       });
       
       console.log('✅ Model initialized successfully');
@@ -153,8 +154,8 @@ export const ScanProvider = ({ children }) => {
         severity: scanResult.severity,
         imageUrl: scanResult.image,
         location: scanResult.location || 'Philippines',
-        modelName: scanResult.model?.name || 'YOLOv8s',
-        modelVersion: scanResult.model?.version || '8s',
+        modelName: scanResult.model?.name || MODEL_CONFIG.modelName,
+        modelVersion: scanResult.model?.version || MODEL_CONFIG.version,
         dataset: scanResult.model?.dataset || 'Mango-Leaf-Diseases-v2',
         allDetections: scanResult.allDetections // Pass all detections to be saved
       };

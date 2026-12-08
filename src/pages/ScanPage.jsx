@@ -86,7 +86,7 @@ export const ScanPage = () => {
     try {
       console.log('🔍 Starting image analysis...');
       
-      // Analyze image with YOLOv8
+      // Analyze image with the configured YOLO model
       const result = await analyzeImage(selectedImage);
       console.log('✅ Analysis result:', result);
       

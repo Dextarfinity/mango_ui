@@ -1,3 +1,5 @@
+import { MODEL_CONFIG } from './yoloModel';
+
 // Disease database - matches dataset.yaml classes
 // Classes: Die Back, Healthy, Powder Mildew
 export const diseaseDatabase = {
@@ -85,14 +87,14 @@ export const avatarOptions = [
   { id: 12, emoji: '🌈', label: 'Rainbow' }
 ];
 
-// Simulate AI analysis with YOLOv11 model
+// Simulate AI analysis with the configured YOLO model
 // Uses trained model classes: Die Back, Healthy, Powder Mildew
 export const analyzeImage = async (imageData) => {
   return new Promise((resolve) => {
     // Simulate processing time
     setTimeout(() => {
-      console.log('🎯 Using YOLOv11n Model for Analysis');
-      console.log('📊 Model: Mango Leaf Disease Detection (YOLOv11n)');
+      console.log(`🎯 Using ${MODEL_CONFIG.modelName} for Analysis`);
+      console.log(`📊 Model: Mango Leaf Disease Detection (${MODEL_CONFIG.modelName})`);
       console.log('🏷️ Classes: Die Back, Healthy, Powder Mildew');
       console.log('🔍 Processing image...');
       
@@ -134,11 +136,11 @@ export const analyzeImage = async (imageData) => {
         analyzedAt: new Date(),
         allDetections: detections, // All detected diseases
         model: {
-          name: 'YOLOv11n',
-          path: '/yolov11n.pt',
-          dataset: 'Mango-Leaf-Diseases-v2',
-          classes: ['Die Back', 'Healthy', 'Powder Mildew'],
-          version: '11n'
+          name: MODEL_CONFIG.modelName,
+          path: MODEL_CONFIG.path,
+          dataset: MODEL_CONFIG.dataset,
+          classes: MODEL_CONFIG.classes,
+          version: MODEL_CONFIG.version
         }
       };
       

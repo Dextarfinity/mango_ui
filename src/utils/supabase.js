@@ -210,8 +210,8 @@ export const saveScan = async (userId, scanData) => {
       severity: detection.severity,
       image_url: scanData.imageUrl,
       location: scanData.location || 'Philippines',
-      model_name: scanData.modelName || 'YOLOv8s',
-      model_version: scanData.modelVersion || '8s',
+      model_name: scanData.modelName || 'Custom YOLO (Mango Disease Detection)',
+      model_version: scanData.modelVersion || 'best',
       model_dataset: scanData.dataset || 'Mango-Leaf-Diseases-v2'
     }));
     
